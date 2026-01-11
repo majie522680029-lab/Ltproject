@@ -1,0 +1,17 @@
+##### check for sure #####
+echo $PIP_CACHE_DIR
+echo $TMPDIR
+
+export CUDA_VISIBLE_DEVICES=0
+vllm serve model_download/llama --tensor-parallel-size 1 --max_model_len 4096 --gpu-memory-utilization 0.95 --port 6578
+
+export CUDA_VISIBLE_DEVICES=1
+
+--- musique ---
+python main.py --dataset musique --llm_base_url http://localhost:6578/v1 --llm_name model_download/llama --embedding_name model_download/nvidia/NV-Embed-v2
+
+--- 2wiki ---
+python main.py --dataset 2wikimultihopqa --llm_base_url http://localhost:6578/v1 --llm_name model_download/llama --embedding_name model_download/nvidia/NV-Embed-v2
+
+--- hotpotqa ---
+python main.py --dataset hotpotqa --llm_base_url http://localhost:6578/v1 --llm_name model_download/llama --embedding_name model_download/nvidia/NV-Embed-v2
